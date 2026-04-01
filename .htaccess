@@ -1,0 +1,42 @@
+# Majoie — Apache configuration
+# Compatible with shared cPanel hosting
+
+Options -Indexes
+ServerSignature Off
+
+# ── Protect sensitive files ───────────────────────────────────────────────────
+<FilesMatch "\.(sql|env|log|md|json|lock)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Protect config
+<Files "config.php">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# ── Prevent direct access to upload/output dirs (serve only via download.php) ─
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct access to /uploads and /outputs
+    RewriteRule ^uploads/   - [F,L]
+    RewriteRule ^outputs/   - [F,L]
+</IfModule>
+
+# ── Security headers ──────────────────────────────────────────────────────────
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ── PHP settings ──────────────────────────────────────────────────────────────
+<IfModule mod_php.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 12M
+    php_value max_execution_time 120
+    php_value memory_limit 256M
+</IfModule>

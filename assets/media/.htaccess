@@ -1,0 +1,5 @@
+# Allow direct access to images in this directory
+Options -Indexes
+<FilesMatch "\.(php|php\d|phtml|phar)$">
+    Deny from all
+</FilesMatch>
